@@ -210,11 +210,25 @@ def compress_image(image_path, block_h, block_w, num_codewords, grayscale=True,
 
     actual_bits = (os.path.getsize(codebook_path) + os.path.getsize(compressed_path)) * 8
 
-    print(f"Original size   : {original_bits} bits")
-    print(f"Codebook size   : {codebook_bits} bits")
-    print(f"Labels size     : {labels_bits} bits")
-    print(f"Compression ratio (lecture): {ratio:.2f}:1")
-    print(f"Compression ratio (actual files incl. header): {original_bits / actual_bits:.2f}:1")
+    reconstructed = unpad_image(
+        vectors_to_image(codebook[indices], padded_shape, block_h, block_w),
+        orig_shape
+    )
+    mse = np.mean((img - reconstructed.astype(np.float32)) ** 2)
+    print("\n------ Compression Results ------")
+
+    print("\nCodebook (index : codeword):")
+    for i, cw in enumerate(codebook):
+        print(f"  {i:>3} ({i:0{bits_per_index}b}) : {cw.astype(int).tolist()}")
+
+    print("\nBinary stream (label of each block):")
+    print("  ", " ".join(format(int(x), f'0{bits_per_index}b') for x in indices))
+
+    print(f"\nOriginal size     : {original_bits} bits")
+    print(f"Codebook size     : {codebook_bits} bits")
+    print(f"Labels size       : {labels_bits} bits")
+    print(f"Compression ratio : {ratio:.2f}:1")
+    print(f"Mean Squared Error: {mse:.3f}")
 
     return ratio
 
@@ -431,20 +445,50 @@ def main():
                 block_h = int(input("Block height: "))
                 block_w = int(input("Block width: "))
                 num_codewords = int(input("Number of codewords: "))
-                color = input("Color image? (y/n): ").strip().lower() == 'y' 
+                color = input("Color image? (y/n): ").strip().lower() == 'y'
 
-                compress_image(image_path, block_h, block_w, num_codewords, grayscale=not color) 
-                print("Compressed! Saved codebook.bin and compressed.bin") 
+                codebook_path = input(
+                    "Codebook filename (default codebook.bin): "
+                ).strip() or "codebook.bin"
+
+                compressed_path = input(
+                    "Compressed filename (default compressed.bin): "
+                ).strip() or "compressed.bin"
+
+                compress_image(
+                    image_path,
+                    block_h,
+                    block_w,
+                    num_codewords,
+                    grayscale=not color,
+                    codebook_path=codebook_path,
+                    compressed_path=compressed_path
+                )
+
+                print(f"Compressed! Saved {codebook_path} and {compressed_path}")
 
             elif choice == "2":
 
-                codebook_path = input("Codebook file (default codebook.bin): ") 
-                compressed_path = input("Compressed file (default compressed.bin): ") 
-                output_path = input("Output image path (e.g. output.png): ")
-                decompress_file(codebook_path, compressed_path, output_path)
+                codebook_path = input(
+                    "Codebook file (default codebook.bin): "
+                ).strip() or "codebook.bin"
+
+                compressed_path = input(
+                    "Compressed file (default compressed.bin): "
+                ).strip() or "compressed.bin"
+
+                output_path = input(
+                    "Output image path (default output.png): "
+                ).strip() or "output.png"
+
+                decompress_file(
+                    codebook_path,
+                    compressed_path,
+                    output_path
+                )
 
             elif choice == "3":
-                print("Goodbye!💗")
+                print("Goodbye!")
                 break
 
             else:
@@ -456,4 +500,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
