@@ -221,8 +221,8 @@ def compress_image(image_path, block_h, block_w, num_codewords, grayscale=True,
     for i, cw in enumerate(codebook):
         print(f"  {i:>3} ({i:0{bits_per_index}b}) : {cw.astype(int).tolist()}")
 
-    print("\nBinary stream (label of each block):")
-    print("  ", " ".join(format(int(x), f'0{bits_per_index}b') for x in indices))
+    # print("\nBinary stream (label of each block):")
+    # print("  ", " ".join(format(int(x), f'0{bits_per_index}b') for x in indices))
 
     print(f"\nOriginal size     : {original_bits} bits")
     print(f"Codebook size     : {codebook_bits} bits")
